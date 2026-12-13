@@ -1,56 +1,104 @@
-# Welcome to your Expo app 👋
+# CarWise
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Asystent kierowcy, który pamięta o aucie za właściciela i na ekranie głównym mówi tylko to, co dziś ważne. Gdy nic o aucie nie wie, prowadzi do pierwszych danych.
 
-## Get started
+> Nagranie demo (30–60 s): _link do uzupełnienia_
 
-1. Install dependencies
+## Uruchomienie (emulator Androida, Expo Go)
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Wymagania: Node.js LTS, Android Studio z emulatorem (AVD) z zainstalowaną aplikacją Expo Go.
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+W terminalu Expo naciśnij `a` – aplikacja otworzy się w Expo Go na uruchomionym emulatorze. Na telefonie: zeskanuj kod QR w Expo Go (ta sama sieć Wi-Fi).
 
-### Other setup steps
+Sprawdzenie typów: `npx tsc --noEmit`.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Dane demo liczą daty względem dnia uruchomienia, więc ekran wygląda tak samo w dowolny dzień. Zmiany (Zrobione, Odłożenie, wpisany przebieg) żyją tylko w pamięci – restart je zeruje.
 
-## Learn more
+## Co pokazuje demo
 
-To learn more about developing your project with Expo, look at the following resources:
+- **Octavia** – auto z historią: olej po terminie, wzrost spalania, płyn hamulcowy za ~3 tygodnie (3 karty asystenta).
+- **Yaris Kasi** – drugie auto w rodzinie: jedyna sprawa to OC za 18 dni.
+- **Golf** – auto „dodane dziś”, bez danych: pusty stan, który prowadzi do wpisania przebiegu i polisy.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Założenia
 
-## Join the community
+- Użytkownik: prywatny właściciel 1–3 aut w rodzinie, nie flota.
+- Produkt niezależny od sklepu. Autofixer to osobna usługa, pokazana jako jedna z opcji w „Gdzie kupić” – bez integracji, koszyka i cen. Na ekranie głównym nie ma reklam, jest tylko kontekstowa akcja „Części”.
+- Źródło danych: docelowo ręczne wpisy + VIN/QR z dowodu, potem paragony (OCR) i OBD-II (BLE); w demo lokalne dane (`src/data/`), zmiany tylko w pamięci sesji.
+- Asystent: w demo reguły + szablony tekstów, bez LLM. Docelowo reguły wykrywają, LLM wyjaśnia; dane osobowe (PESEL, VIN, telefon) usuwane przed wysłaniem do LLM.
+- Świadomie wycięte (lepiej mniej, a dopracowane) – patrz „Co dalej”; pełna wizja w `Docs/InitialPlanRaw.md`.
+- Haptyka: tabela momentów poniżej (emulator jej nie oddaje).
+- Dodawanie auta: opisane, nie zbudowane (patrz „Co dalej”).
+- Testowane na emulatorze Androida (Windows), Expo Go.
 
-Join our community of developers creating universal apps.
+## Opis decyzji
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Ekran główny odpowiada na jedno pytanie kierowcy: „czy z moim autem jest coś, czym muszę się zająć?” – linia statusu mówi to w sekundę, a karty asystenta pokazują sprawy od alarmu po „wszystko OK”. AI nie jest tu czatem, tylko proaktywnym filtrem: w demo wnioski liczą jawne reguły, a docelowo model językowy tłumaczyłby je ludzkim językiem – dzięki temu asystent nie wymyśla alarmów. Gdy aplikacja nic o aucie nie wie, ekran nie jest pusty, tylko prowadzi do pierwszych danych i pokazuje, co kierowca zyska. Przycisk SOS jest zawsze w tym samym miejscu, bo w stresie liczy się najkrótsza ścieżka. Części można kupić w wybranym sklepie, w tym w Autofixer, ale ekran główny nie jest witryną sklepu.
+
+## Reguły asystenta (w skrócie)
+
+- **Termin** (olej, płyn hamulcowy, przegląd, OC…) ma stan: *po terminie*, *zbliża się* (≤30 dni lub ≤1000 km, co pierwsze) albo *daleko*. Kartę dostają tylko dwa pierwsze.
+- **Prognozowany przebieg**: średnia km/dzień z dwóch ostatnich odczytów, ekstrapolowana do dziś, zaokrąglona do 100.
+- **Anomalia**: wzrost spalania w ostatnich tankowaniach, z podpowiedziami zależnymi od napędu.
+- Termin bez znanego ostatniego wykonania jest **szacunkowy** – nigdy nie staje się alarmem.
+
+Pojęcia: `GLOSSARY.md`.
+
+## Ruch i haptyka
+
+| Moment | Animacja | Haptyka |
+|---|---|---|
+| Zmiana auta | crossfade treści, karty fade/slide | selection |
+| Swipe kart asystenta | sprężyste dociągnięcie do karty | selection przy zmianie karty |
+| „Przypomnij później” | karta odjeżdża, licznik i status się aktualizują | light impact |
+| „Zrobione” | krótki stan sukcesu | success |
+| „Cofnij” | karta wraca na miejsce | light impact |
+| Wpisanie przebiegu | liczba animuje się do wartości, lista się przelicza | success |
+| Otwarcie drawera | sprężyna + kaskada elementów | medium impact |
+| Zamknięcie drawera gestem | podąża za palcem, sprężyna | light impact |
+| Odhaczenie punktu SOS | przekreślenie, punkt przygasa | success |
+| Wybór opcji w „Gdzie kupić” | podświetlenie wiersza | selection |
+| Stan alarmowy | delikatny puls kropki statusu | brak |
+
+Haptyka tylko jako odpowiedź na akcję użytkownika.
+
+## Co dalej
+
+**Dodawanie auta** (świadomie niezbudowane – pusty stan pokazuje auto „Golf” z danych):
+
+- Wejście: chip „+” w przełączniku aut.
+- Trzy ścieżki: **formularz** (marka → model → wersja z katalogu), **VIN** (walidacja 17 znaków, potem wybór wersji z listy), **skan QR z dowodu rejestracyjnego**.
+- Ekran potwierdzenia: nazwa własna, „Ustaw jako główne”, bez przebiegu → nowe auto trafia na ekran główny w pustym stanie.
+- Przykładowy katalog (rocznik 2022): VW Golf VIII (1.5 TSI / 2.0 TDI), Kia Sportage V (1.6 T-GDI / 1.6 HEV), Toyota Corolla XII (1.8 Hybrid / 2.0 Hybrid).
+
+**Pozostałe:**
+
+- garaż, historia serwisów i budżet auta,
+- pełny czat z Asystentem i diagnoza (zdjęcie kontrolki, dźwięk silnika),
+- pozostałe scenariusze SOS (potrącenie zwierzęcia, przebita opona),
+- OCR paragonów i faktur,
+- analiza polisy przez LLM z anonimizacją danych,
+- serwisy w okolicy,
+- OBD-II (BLE), connected car, paszport pojazdu,
+- zapis danych między uruchomieniami,
+- koszty w drawerze, animowane „przewijanie” liczb,
+- ikona aplikacji i splash.
+
+## Workflow z AI
+
+_Do uzupełnienia po sesji._ Szkic: fundament i ekran główny w głównej sesji Claude Code, typy i dane od jednego agenta, zakładki równolegle przez agentów uruchamianych z tej sesji, plan zrecenzowany przez dwóch agentów (tech lead, product owner), integracja i ocena wizualna ręcznie.
+
+- Eksport sesji: _link / plik do uzupełnienia_
+
+## Struktura
+
+- `src/app/` – trasy Expo Router
+- `src/features/` – ekrany i logika funkcji
+- `src/components/`, `src/theme/` – wspólne komponenty i motyw
+- `src/types/` – typy domenowe (mapowanie słownik → kod na górze `index.ts`)
+- `src/data/` – dane demo jako typowane moduły TS
