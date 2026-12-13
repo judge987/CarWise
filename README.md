@@ -28,7 +28,7 @@ Dane demo liczą daty względem dnia uruchomienia, więc ekran wygląda tak samo
 ## Założenia
 
 - Użytkownik: prywatny właściciel 1–3 aut w rodzinie, nie flota.
-- Produkt niezależny od sklepu. Autofixer to osobna usługa, pokazana jako jedna z opcji w „Gdzie kupić” – bez integracji, koszyka i cen. Na ekranie głównym nie ma reklam, jest tylko kontekstowa akcja „Części”.
+- Produkt niezależny od sklepu. Autofixer to osobna usługa, pokazana jako jedna z opcji w „Gdzie kupić” – bez integracji i koszyka; przy części są tylko orientacyjne widełki cenowe (rynek, nie oferta sklepu). Na ekranie głównym nie ma reklam, jest tylko kontekstowa akcja „Części”.
 - Źródło danych: docelowo ręczne wpisy + VIN/QR z dowodu, potem paragony (OCR) i OBD-II (BLE); w demo lokalne dane (`src/data/`), zmiany tylko w pamięci sesji.
 - Asystent: w demo reguły + szablony tekstów, bez LLM. Docelowo reguły wykrywają, LLM wyjaśnia; dane osobowe (PESEL, VIN, telefon) usuwane przed wysłaniem do LLM.
 - Świadomie wycięte (lepiej mniej, a dopracowane) – patrz „Co dalej”; pełna wizja w `Docs/InitialPlanRaw.md`.

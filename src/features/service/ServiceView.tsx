@@ -9,6 +9,7 @@ import { partContext } from '@/features/home/logic';
 import { useSelectedCar } from '@/state';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 import type { Car, Part } from '@/types';
+import { formatPriceRange } from '@/utils/format';
 
 function openWhereToBuy(part: Part) {
   Haptics.selectionAsync();
@@ -51,12 +52,13 @@ function PartRow({ part, context }: { part: Part; context: string }) {
     <Pressable
       onPress={() => openWhereToBuy(part)}
       accessibilityRole="button"
-      accessibilityLabel={`${part.name}, ${context}`}
+      accessibilityLabel={`${part.name}, ${context}, orientacyjnie ${formatPriceRange(part.price)}`}
       accessibilityHint="Pokazuje, gdzie kupić"
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       <View style={styles.rowText}>
         <Text style={styles.rowName}>{part.name}</Text>
         <Text style={styles.rowContext}>{context}</Text>
+        <Text style={styles.rowPrice}>{formatPriceRange(part.price)}</Text>
       </View>
       <Text style={styles.rowAction}>Gdzie kupić</Text>
       <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textTertiary} />
@@ -106,6 +108,7 @@ const styles = StyleSheet.create({
   rowText: { flex: 1, gap: spacing.xxs },
   rowName: { ...typography.body, color: colors.textPrimary },
   rowContext: { ...typography.caption, color: colors.textTertiary },
+  rowPrice: { ...typography.caption, color: colors.textSecondary },
   rowAction: { ...typography.caption, color: colors.accent },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs, marginTop: spacing.sm },
   emptyTitle: { ...typography.bodyStrong, color: colors.textPrimary },

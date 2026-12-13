@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Car, Part, PurchaseOption } from '@/types';
+import { formatPriceRange } from '@/utils/format';
 import { colors, durations, layout, radius, spacing, typography } from '@/theme';
 
 export interface WhereToBuySheetProps {
@@ -35,6 +36,7 @@ export function WhereToBuySheet({ part, car, options }: WhereToBuySheetProps) {
         pasuje do: {car.model} {car.version} {car.year}
       </Text>
       {part.context ? <Text style={styles.context}>{part.context}</Text> : null}
+      <Text style={styles.price}>Orientacyjnie: {formatPriceRange(part.price)}</Text>
 
       <Text style={styles.section}>Gdzie kupić</Text>
       <View>
@@ -65,6 +67,7 @@ const styles = StyleSheet.create({
   title: { ...typography.title, color: colors.textPrimary },
   fits: { ...typography.body, color: colors.textSecondary, marginTop: spacing.xxs },
   context: { ...typography.caption, color: colors.textTertiary, marginTop: spacing.xxs },
+  price: { ...typography.body, color: colors.textSecondary, marginTop: spacing.xs },
   section: { ...typography.sectionTitle, color: colors.textTertiary, marginTop: spacing.lg, marginBottom: spacing.xs },
   separator: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   row: {

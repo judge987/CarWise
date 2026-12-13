@@ -140,6 +140,8 @@ export interface Part {
   deadlineId?: DeadlineId;
   /** Kontekst z danych, np. „Wymiana po terminie”, „Przed zimą”. */
   context: string;
+  /** Orientacyjne widełki cenowe w zł (rynek, nie oferta konkretnego sklepu). */
+  price: { min: number; max: number };
 }
 
 export interface PurchaseOption {
