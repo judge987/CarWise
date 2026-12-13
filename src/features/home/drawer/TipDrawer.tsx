@@ -36,7 +36,8 @@ export function TipDrawer({ car, ref }: { car: Car; ref: Ref<TipDrawerHandle> })
   const sheet = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const imageWidth = width - spacing.md * 2;
+  // Połowa szerokości treści – obraz to akcent, nie główna treść drawera.
+  const imageWidth = (width - spacing.md * 2) / 2;
   const [content, setContent] = useState<Content | null>(null);
   const animationConfigs = useBottomSheetSpringConfigs(springs.drawer);
 
@@ -104,5 +105,5 @@ const styles = StyleSheet.create({
   blocks: { gap: spacing.lg },
   section: { ...typography.sectionTitle, color: colors.textTertiary, marginBottom: spacing.xs },
   tip: { ...typography.title, fontSize: 20, lineHeight: 27, color: colors.textPrimary },
-  image: { borderRadius: radius.lg },
+  image: { borderRadius: radius.lg, alignSelf: 'center' },
 });
