@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -15,9 +15,9 @@ Zbuduj ekran Start według `Docs/InitialPlan.md` sekcje 5 i 6 (w tym „Reguły�
 3. **Widok:** pasek górny (chipy aut + przycisk SOS otwierający modal), nagłówek (marka/model/rok, „~ 128 400 km”, „odczyt sprzed 112 dni: 124 900 km”, akcja „Zaktualizuj” – na razie nieaktywna), linia statusu, karuzela kart (swipe, wystający brzeg następnej, licznik „1 z N”, sprężyste dociągnięcie, haptyka selection przy zmianie karty), Nadchodzące (3–4 pozycje), przycisk „Wskazówka dnia” u dołu (podpinany w 08). Zmiana auta: crossfade, karuzela wraca do karty 1, haptyka selection.
 4. Auto C może na razie pokazywać cokolwiek bez crasha (pełny pusty stan w 07).
 
-- [ ] Auto A: „1 sprawa wymaga uwagi”, karty olej / spalanie / płyn hamulcowy, „1 z 3”; przegląd w Nadchodzących
-- [ ] Auto B: „1 termin w ciągu miesiąca”, jedna karta OC
-- [ ] Żaden Termin nie jest jednocześnie na karcie i w Nadchodzących
-- [ ] Zmiana auta: crossfade + selection haptic, karuzela od karty 1
-- [ ] Logika jako czyste funkcje poza komponentami; `npx tsc --noEmit` przechodzi
-- [ ] Commit
+- [x] Auto A: „1 sprawa wymaga uwagi”, karty olej / spalanie / płyn hamulcowy, „1 z 3”; przegląd w Nadchodzących
+- [x] Auto B: „1 termin w ciągu miesiąca”, jedna karta OC
+- [x] Żaden Termin nie jest jednocześnie na karcie i w Nadchodzących
+- [x] Zmiana auta: crossfade + selection haptic, karuzela od karty 1
+- [x] Logika jako czyste funkcje poza komponentami; `npx tsc --noEmit` przechodzi
+- [x] Commit

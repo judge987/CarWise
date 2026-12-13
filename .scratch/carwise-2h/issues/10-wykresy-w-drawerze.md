@@ -4,7 +4,7 @@
 
 **Blocked by:** 06, 08, 09
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -15,7 +15,7 @@ Podepnij wykresy z `src/components/charts/` (raport A1) do drawera według `Docs
 - Przycisk „Pokaż wykres” na karcie Anomalii → drawer otwiera się od razu z wykresem spalania.
 - Auto C → stan „za mało danych”.
 
-- [ ] Otwarcie przyciskiem dwa razy → dwa różne wykresy
-- [ ] „Pokaż wykres” z karty spalania auta A → drawer z linią spalania i zaznaczonym wzrostem
-- [ ] Auto C → pusty stan wykresu
-- [ ] `npx tsc --noEmit`; commit
+- [x] Otwarcie przyciskiem dwa razy → dwa różne wykresy
+- [x] „Pokaż wykres” z karty spalania auta A → drawer z linią spalania i zaznaczonym wzrostem
+- [x] Auto C → pusty stan wykresu
+- [x] `npx tsc --noEmit`; commit

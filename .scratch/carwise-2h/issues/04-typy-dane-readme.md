@@ -4,7 +4,7 @@
 
 **Blocked by:** None formalnie – start, gdy 03 utworzy projekt (pkt 1 w 03); nie czeka na resztę 03.
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -28,9 +28,9 @@ Jesteś agentem A0 w projekcie CarWise. Przygotuj typy, dane i szkic README. Źr
 
 **Gotowe:** `npx tsc --noEmit` przechodzi, dane importowalne jako typowane moduły. **Termin:** do 0:15. **Raport:** co zrobiłeś, czego nie, jakie odczyty/daty dobrałeś dla auta A i jaką prognozę dają.
 
-- [ ] Typy w `src/types/` zgodne ze słownikiem; dane w `src/data/` typowane
-- [ ] Auto A daje dokładnie 3 karty (olej po terminie, Anomalia spalania, płyn hamulcowy), prognoza ~128 400 km
-- [ ] Auto B: jedna karta OC 18 dni; auto C: brak danych
-- [ ] Daty liczone względem dnia uruchomienia
-- [ ] Szkic README ze wszystkimi sekcjami
-- [ ] `npx tsc --noEmit` przechodzi
+- [x] Typy w `src/types/` zgodne ze słownikiem; dane w `src/data/` typowane
+- [x] Auto A daje dokładnie 3 karty (olej po terminie, Anomalia spalania, płyn hamulcowy), prognoza ~128 400 km
+- [x] Auto B: jedna karta OC 18 dni; auto C: brak danych
+- [x] Daty liczone względem dnia uruchomienia
+- [x] Szkic README ze wszystkimi sekcjami
+- [x] `npx tsc --noEmit` przechodzi

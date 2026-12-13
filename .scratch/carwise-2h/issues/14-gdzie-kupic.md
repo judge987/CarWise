@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04, 05
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt – część A1 (arkusz)
 
@@ -23,6 +23,6 @@ Jesteś agentem A1 w projekcie CarWise. Zbuduj wspólny arkusz „Gdzie kupić�
 
 Dodaj dyskretną akcję „Części” do pozycji Nadchodzących (i karty), których Termin ma powiązane części; otwiera arkusz z kontraktem z raportu A1. Na ekranie głównym żadnych banerów sklepu.
 
-- [ ] Olej auta A → „Części” → arkusz z 3 równorzędnymi opcjami
-- [ ] Tapnięcie opcji otwiera przeglądarkę
-- [ ] `npx tsc --noEmit`; commit
+- [x] Olej auta A → „Części” → arkusz z 3 równorzędnymi opcjami
+- [x] Tapnięcie opcji otwiera przeglądarkę
+- [x] `npx tsc --noEmit`; commit

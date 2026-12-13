@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, 02
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -17,8 +17,10 @@ Zbuduj fundament aplikacji CarWise według `Docs/InitialPlan.md` sekcje 4 i 16 (
 5. Test bottom sheet (max 5 min): `@gorhom/bottom-sheet` otwiera się w Expo Go. Jeśli nie – zanotuj w raporcie; drawer w 08 będzie własny (reanimated + gesture-handler).
 6. `git init`, `.gitignore`, commit, remote `https://github.com/judge987/CarWise.git` (z 02), push.
 
-- [ ] `npx expo start` → aplikacja z 4 zakładkami w emulatorze, bez czerwonych ekranów
-- [ ] Wszystkie trasy z pkt 4 otwierają placeholder
-- [ ] `npx tsc --noEmit` przechodzi
-- [ ] Wynik testu bottom sheet zapisany (działa / plan awaryjny)
-- [ ] Commit + push
+- [x] `npx expo start` → aplikacja z 4 zakładkami w emulatorze, bez czerwonych ekranów
+- [x] Wszystkie trasy z pkt 4 otwierają placeholder
+- [x] `npx tsc --noEmit` przechodzi
+- [x] Wynik testu bottom sheet zapisany (działa / plan awaryjny)
+- [x] Commit + push
+
+**Wynik testu bottom sheet:** `@gorhom/bottom-sheet` 5.2 działa w Expo Go (SDK 58, reanimated 4.7) – otwarcie i zamknięcie gestem OK. Ostrzeżenia `[Reanimated] Dependencies should only be used on the web` pochodzą z biblioteki, nieszkodliwe. Uwaga: Expo Go na emulatorze może pokazać zapamiętany projekt – wtedy `adb shell am force-stop host.exp.exponent` i ponowne otwarcie.

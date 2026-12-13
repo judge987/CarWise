@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -17,7 +17,7 @@ Zbuduj drawer według `Docs/InitialPlan.md` sekcja 11 i tabeli ruchu w sekcji 12
 - **Miejsce na wykres** „Twoje auto w liczbach”: na razie placeholder o docelowej wysokości (wykresy w 09, podpięcie w 10).
 - API otwierania z zewnątrz z parametrem (np. „otwórz z wykresem spalania”) – użyje go 10.
 
-- [ ] Otwarcie i zamknięcie płynne w emulatorze, kaskada widoczna
-- [ ] Dwa kolejne otwarcia nigdy nie dają tej samej wskazówki
-- [ ] Haptyka: otwarcie medium, zamknięcie gestem light
-- [ ] `npx tsc --noEmit`; commit
+- [x] Otwarcie i zamknięcie płynne w emulatorze, kaskada widoczna
+- [x] Dwa kolejne otwarcia nigdy nie dają tej samej wskazówki
+- [x] Haptyka: otwarcie medium, zamknięcie gestem light
+- [x] `npx tsc --noEmit`; commit

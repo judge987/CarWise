@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -19,7 +19,7 @@ Jesteś agentem A1 w projekcie CarWise. Zbuduj dwa wykresy do drawera według `D
 
 **Gotowe:** `npx tsc --noEmit` przechodzi, tylko tokeny motywu, stan pusty działa. **Termin:** zamrożenie pracy agentów o 1:10. **Raport:** co zrobiłeś, czego nie, propsy obu komponentów, potrzebne zmiany w plikach wspólnych.
 
-- [ ] Linia spalania z zaznaczonym wzrostem i animacją
-- [ ] Pierścień z animowanym wypełnieniem
-- [ ] Stan „za mało danych” dla obu
-- [ ] Tylko `src/components/charts/`; `npx tsc --noEmit` przechodzi
+- [x] Linia spalania z zaznaczonym wzrostem i animacją
+- [x] Pierścień z animowanym wypełnieniem
+- [x] Stan „za mało danych” dla obu
+- [x] Tylko `src/components/charts/`; `npx tsc --noEmit` przechodzi

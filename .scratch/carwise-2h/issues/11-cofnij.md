@@ -4,7 +4,7 @@
 
 **Blocked by:** 06
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -14,6 +14,6 @@ Dodaj snackbar „Cofnij” według `Docs/InitialPlan.md` sekcje 6 i 12.
 - „Cofnij” przywraca poprzedni stan auta (w tym ostatnie wykonanie Terminu po Zrobione); karta wraca na swoje miejsce w karuzeli, light impact; licznik i linia statusu wracają.
 - Nowa akcja zastępuje poprzedni snackbar. Zmiana auta chowa snackbar.
 
-- [ ] Odłożenie oleju → „Cofnij” → stan identyczny jak przed akcją
-- [ ] Zrobione → „Cofnij” → olej znowu po terminie
-- [ ] `npx tsc --noEmit`; commit
+- [x] Odłożenie oleju → „Cofnij” → stan identyczny jak przed akcją
+- [x] Zrobione → „Cofnij” → olej znowu po terminie
+- [x] `npx tsc --noEmit`; commit

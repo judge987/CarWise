@@ -4,7 +4,7 @@
 
 **Blocked by:** 05
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -17,8 +17,8 @@ Dodaj akcje do Kart asystenta według `Docs/InitialPlan.md` sekcja 6 („Akcje�
 - Stan jest osobny dla każdego auta: A → B → A zachowuje Odłożenia auta A.
 - Projektuj zmiany stanu tak, żeby 11 („Cofnij”) mógł przywrócić poprzedni stan jednym wywołaniem.
 
-- [ ] Auto A: odłożenie oleju → „1 z 2”, linia „1 termin w ciągu miesiąca”, olej w Nadchodzących jako „odłożone”
-- [ ] Auto B: odłożenie OC → „Wszystko w porządku. Następna rzecz: OC za 18 dni”
-- [ ] „Zrobione” na oleju → olej znika z kart, w Nadchodzących jako *daleko*
-- [ ] Anomalia nie ma „Zrobione”
-- [ ] Haptyka zgodnie z sekcją 12; `npx tsc --noEmit`; commit
+- [x] Auto A: odłożenie oleju → „1 z 2”, linia „1 termin w ciągu miesiąca”, olej w Nadchodzących jako „odłożone”
+- [x] Auto B: odłożenie OC → „Wszystko w porządku. Następna rzecz: OC za 18 dni”
+- [x] „Zrobione” na oleju → olej znika z kart, w Nadchodzących jako *daleko*
+- [x] Anomalia nie ma „Zrobione”
+- [x] Haptyka zgodnie z sekcją 12; `npx tsc --noEmit`; commit

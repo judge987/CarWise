@@ -4,7 +4,7 @@
 
 **Blocked by:** 07 (podpięcie). Część A2 (okno) może startować po 03 i 04.
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt – część A2 (okno)
 
@@ -22,7 +22,7 @@ Jesteś agentem A2 w projekcie CarWise. Zbuduj okno wpisania przebiegu według `
 
 Podepnij okno z `src/features/mileage/` (kontrakt z raportu A2) do karty „Podaj przebieg” i akcji „Zaktualizuj” w nagłówku. Zapis dodaje Odczyt przebiegu do stanu auta; liczba w nagłówku animuje się do wartości, Nadchodzące przeliczają się, success haptic. Auto C po wpisaniu zachowuje się jak w sekcji 7 („Po wpisaniu przebiegu”).
 
-- [ ] Auto C: wpisanie przebiegu → nagłówek z odczytem bez „~”, Nadchodzące „szacunkowo”, zostaje karta „Dodaj polisę”, linia „Uzupełnij 1 rzecz…”
-- [ ] Auto A: „Zaktualizuj” z wyższym przebiegiem → nowa prognoza, stany Terminów przeliczone
-- [ ] Walidacja odrzuca wartość mniejszą niż ostatni Odczyt
-- [ ] `npx tsc --noEmit`; commit
+- [x] Auto C: wpisanie przebiegu → nagłówek z odczytem bez „~”, Nadchodzące „szacunkowo”, zostaje karta „Dodaj polisę”, linia „Uzupełnij 1 rzecz…”
+- [x] Auto A: „Zaktualizuj” z wyższym przebiegiem → nowa prognoza, stany Terminów przeliczone
+- [x] Walidacja odrzuca wartość mniejszą niż ostatni Odczyt
+- [x] `npx tsc --noEmit`; commit
