@@ -8,6 +8,9 @@ import { getDeadlineStatus, getFuelAnomaly, getMileage, fuelSeries, ANOMALY_WIND
 
 export type DrawerChart = 'fuel' | 'service';
 
+/** 70% domyślnych 168 dp – pierścień ma być akcentem, nie dominować drawera. */
+const RING_SIZE = 118;
+
 const MONTHS = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
 
 /** Średnie spalanie z miesiąca (ostatnie 6 mies.) + indeks, od którego trwa wzrost (Anomalia). */
@@ -58,6 +61,7 @@ export function ChartSlot({ car, chart }: { car: Car; chart: DrawerChart }) {
       deadlineTitle={status?.deadline.title ?? 'Najbliższy serwis'}
       status={ringStatus}
       approximate={approximate}
+      size={RING_SIZE}
       emptyAction={{ label: 'Podaj przebieg', onPress: () => router.push({ pathname: '/mileage', params: { carId: car.id } }) }}
     />
   );
