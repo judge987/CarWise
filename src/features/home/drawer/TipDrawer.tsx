@@ -41,6 +41,8 @@ export function TipDrawer({ car, ref }: { car: Car; ref: Ref<TipDrawerHandle> })
   const [content, setContent] = useState<Content | null>(null);
   const animationConfigs = useBottomSheetSpringConfigs(springs.drawer);
   const [isOpen, setIsOpen] = useState(false);
+  // Osobno od isOpen: tło puszcza dotyk już na starcie zamykania, a „Wstecz” działa do końca animacji.
+  const [closing, setClosing] = useState(false);
 
   // Android „Wstecz” zamyka drawer zamiast całej aplikacji.
   useEffect(() => {
@@ -66,13 +68,14 @@ export function TipDrawer({ car, ref }: { car: Car; ref: Ref<TipDrawerHandle> })
       });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
       setIsOpen(true);
+      setClosing(false);
       sheet.current?.present();
     },
   }));
 
   // Bez tego tło łapało dotyk do końca animacji zamykania i pierwsze stuknięcie w „Wskazówka dnia” ginęło.
   const renderBackdrop = (props: BottomSheetBackdropProps) => (
-    <View style={StyleSheet.absoluteFill} pointerEvents={isOpen ? 'auto' : 'none'}>
+    <View style={StyleSheet.absoluteFill} pointerEvents={closing ? 'none' : 'auto'}>
       <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.55} pressBehavior="close" />
     </View>
   );
@@ -88,8 +91,7 @@ export function TipDrawer({ car, ref }: { car: Car; ref: Ref<TipDrawerHandle> })
       onAnimate={(from, to) => {
         if (from >= 0 && to === -1) {
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          // Zamykanie się zaczęło – tło przestaje łapać dotyk od razu, nie po końcu sprężyny.
-          setIsOpen(false);
+          setClosing(true);
         }
       }}>
       <BottomSheetView style={[styles.content, { paddingBottom: insets.bottom + spacing.lg }]}>
