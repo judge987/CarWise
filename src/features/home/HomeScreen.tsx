@@ -1,12 +1,13 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { markDone, snooze, type SnoozeKey } from '@/state';
-import { colors, durations, spacing } from '@/theme';
+import { colors, durations, layout, radius, spacing, typography } from '@/theme';
 import type { Deadline } from '@/types';
 
 import { AssistantCarousel } from './components/AssistantCarousel';
@@ -15,6 +16,7 @@ import { CardActions, type CardAction } from './components/CardActions';
 import { CarSwitcher } from './components/CarSwitcher';
 import { StatusLine } from './components/StatusLine';
 import { UpcomingList } from './components/UpcomingList';
+import { TipDrawer, type TipDrawerHandle } from './drawer/TipDrawer';
 import type { AssistantCard } from './logic';
 import { useHomeModel } from './useHomeModel';
 
@@ -24,6 +26,7 @@ export default function HomeScreen() {
   const model = useHomeModel();
   const { car, mileage } = model;
   const [successKey, setSuccessKey] = useState<string | null>(null);
+  const drawer = useRef<TipDrawerHandle>(null);
 
   const onSnooze = (card: AssistantCard) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -79,6 +82,16 @@ export default function HomeScreen() {
           <UpcomingList items={model.upcoming} snoozed={model.snoozed} />
         </Animated.View>
       </ScrollView>
+      <View style={styles.bottomBar} pointerEvents="box-none">
+        <Pressable
+          onPress={() => drawer.current?.open()}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.tipButton, pressed && { opacity: 0.8 }]}>
+          <MaterialCommunityIcons name="lightbulb-on-outline" size={20} color={colors.accent} />
+          <Text style={styles.tipButtonText}>Wskazówka dnia</Text>
+        </Pressable>
+      </View>
+      <TipDrawer ref={drawer} car={car} />
     </SafeAreaView>
   );
 }
@@ -86,6 +99,19 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   top: { paddingTop: spacing.xs, paddingBottom: spacing.sm },
-  scroll: { paddingBottom: spacing.xxl },
+  scroll: { paddingBottom: spacing.xxl + layout.touchMin + spacing.md },
   content: { gap: spacing.lg, paddingTop: spacing.xs },
+  bottomBar: { position: 'absolute', left: 0, right: 0, bottom: spacing.md, alignItems: 'center' },
+  tipButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    height: layout.touchMin,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  tipButtonText: { ...typography.button, color: colors.textPrimary },
 });
