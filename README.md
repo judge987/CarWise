@@ -2,8 +2,6 @@
 
 Asystent kierowcy, który pamięta o aucie za właściciela i na ekranie głównym mówi tylko to, co dziś ważne. Gdy nic o aucie nie wie, prowadzi do pierwszych danych.
 
-> Nagranie demo (30–60 s): _link do uzupełnienia_
-
 ## Uruchomienie (emulator Androida, Expo Go)
 
 Wymagania: Node.js LTS, Android Studio z emulatorem (AVD) z zainstalowaną aplikacją Expo Go.
@@ -31,7 +29,7 @@ Dane demo liczą daty względem dnia uruchomienia, więc ekran wygląda tak samo
 - Produkt niezależny od sklepu. Autofixer to osobna usługa, pokazana jako jedna z opcji w „Gdzie kupić” – bez integracji i koszyka; przy części są tylko orientacyjne widełki cenowe (rynek, nie oferta sklepu). Na ekranie głównym nie ma reklam, jest tylko kontekstowa akcja „Części”.
 - Źródło danych: docelowo ręczne wpisy + VIN/QR z dowodu, potem paragony (OCR) i OBD-II (BLE); w demo lokalne dane (`src/data/`), zmiany tylko w pamięci sesji.
 - Asystent: w demo reguły + szablony tekstów, bez LLM. Docelowo reguły wykrywają, LLM wyjaśnia; dane osobowe (PESEL, VIN, telefon) usuwane przed wysłaniem do LLM.
-- Świadomie wycięte (lepiej mniej, a dopracowane) – patrz „Co dalej”; pełna wizja w `Docs/InitialPlanRaw.md`.
+- Elementy świadomie wycięte (lepiej mniej, a dopracowane) – patrz „Co dalej”; pełna wizja w `Docs/InitialPlanRaw.md`.
 - Haptyka: tabela momentów poniżej (emulator jej nie oddaje).
 - Dodawanie auta: opisane, nie zbudowane (patrz „Co dalej”).
 - Testowane na emulatorze Androida (Windows), Expo Go.
@@ -83,16 +81,13 @@ Haptyka tylko jako odpowiedź na akcję użytkownika.
 - OCR paragonów i faktur,
 - analiza polisy przez LLM z anonimizacją danych,
 - serwisy w okolicy,
-- OBD-II (BLE), connected car, paszport pojazdu,
+- OBD-II (BLE) – konieczne rozpoznanie złożoności implementacji, ale może mieć realną wartość dla pasjonatów motoryzacji,
+- connected car – po weryfikacji nakładu pracy (różne wersje dla różnych samochodów, konieczność posiadania aktywnej subskrypcji w dedykowanej aplikacji itp.),
+- paszport pojazdu (historia napraw i przebiegu, eksport do PDF, który można dołączyć przy sprzedaży),
 - zapis danych między uruchomieniami,
 - koszty w drawerze, animowane „przewijanie” liczb,
-- ikona aplikacji i splash.
-
-## Workflow z AI
-
-_Do uzupełnienia po sesji._ Szkic: fundament i ekran główny w głównej sesji Claude Code, typy i dane od jednego agenta, zakładki równolegle przez agentów uruchamianych z tej sesji, plan zrecenzowany przez dwóch agentów (tech lead, product owner), integracja i ocena wizualna ręcznie.
-
-- Eksport sesji: _link / plik do uzupełnienia_
+- ikona aplikacji i splash,
+- dopracowanie wyglądu poszczególnych sekcji.
 
 ## Struktura
 
