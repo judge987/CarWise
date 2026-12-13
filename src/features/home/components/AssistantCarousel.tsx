@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
@@ -23,7 +23,7 @@ export function AssistantCarousel({ cards, renderFooter, successKey }: Props) {
   const [index, setIndex] = useState(0);
   const indexRef = useRef(0);
   const current = Math.min(index, cards.length - 1);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const cardKeys = cards.map((c) => c.key).join('|');
 
   // Po zniknięciu karty dociągnij karuzelę do pełnej pozycji karty.
