@@ -1,18 +1,63 @@
+import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { markDone, snooze, type SnoozeKey } from '@/state';
 import { colors, durations, spacing } from '@/theme';
+import type { Deadline } from '@/types';
 
 import { AssistantCarousel } from './components/AssistantCarousel';
 import { CarHeader } from './components/CarHeader';
+import { CardActions, type CardAction } from './components/CardActions';
 import { CarSwitcher } from './components/CarSwitcher';
 import { StatusLine } from './components/StatusLine';
 import { UpcomingList } from './components/UpcomingList';
+import type { AssistantCard } from './logic';
 import { useHomeModel } from './useHomeModel';
+
+const SUCCESS_MS = 400;
 
 export default function HomeScreen() {
   const model = useHomeModel();
+  const { car, mileage } = model;
+  const [successKey, setSuccessKey] = useState<string | null>(null);
+
+  const onSnooze = (card: AssistantCard) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    snooze(car.id, card.key as SnoozeKey);
+  };
+
+  const onDone = (card: AssistantCard) => {
+    const deadline = card.status?.deadline as Deadline | undefined;
+    if (!deadline) return;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setSuccessKey(card.key);
+    setTimeout(() => {
+      markDone(car.id, deadline.id, deadline.intervalKm ? mileage?.km : undefined);
+      setSuccessKey(null);
+    }, SUCCESS_MS);
+  };
+
+  const actionsFor = (card: AssistantCard): CardAction[] => {
+    const later: CardAction = { label: 'Przypomnij za 7 dni', variant: 'text', onPress: () => onSnooze(card) };
+    switch (card.kind) {
+      case 'overdue':
+      case 'dueSoon':
+        return [{ label: 'Zrobione', onPress: () => onDone(card) }, later];
+      case 'anomaly':
+        return [later];
+      case 'onboarding':
+        return card.onboarding === 'mileage'
+          ? [{ label: 'Podaj przebieg', variant: 'primary', onPress: () => router.push({ pathname: '/mileage', params: { carId: car.id } }) }]
+          : [{ label: 'Dodaj polisę', onPress: () => router.push('/documents') }];
+      default:
+        return [];
+    }
+  };
+
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.top}>
@@ -20,10 +65,17 @@ export default function HomeScreen() {
       </View>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {/* key = auto: zmiana auta → crossfade treści i karuzela od karty 1 */}
-        <Animated.View key={model.car.id} entering={FadeIn.duration(durations.base)} style={styles.content}>
-          <CarHeader car={model.car} mileage={model.mileage} />
+        <Animated.View key={car.id} entering={FadeIn.duration(durations.base)} style={styles.content}>
+          <CarHeader car={car} mileage={mileage} />
           <StatusLine text={model.status.text} tone={model.status.tone} />
-          <AssistantCarousel cards={model.cards} />
+          <AssistantCarousel
+            cards={model.cards}
+            successKey={successKey}
+            renderFooter={(card) => {
+              const actions = actionsFor(card);
+              return actions.length ? <CardActions actions={actions} /> : null;
+            }}
+          />
           <UpcomingList items={model.upcoming} snoozed={model.snoozed} />
         </Animated.View>
       </ScrollView>

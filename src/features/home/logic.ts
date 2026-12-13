@@ -174,15 +174,13 @@ function deadlineCard(s: DeadlineStatus, car: Car, mileage: Mileage | null, toda
     const ago = daysBetween(d.lastDone.date, today);
     why.push(
       d.kind === 'insurance'
-        ? `Polisa ważna od ${formatDays(ago)} temu, na 12 mies.`
-        : `Ostatnio: ${formatDays(ago)} temu${d.lastDone.km != null ? ` przy ${formatKm(d.lastDone.km)}` : ''}.`,
+        ? `Polisa zawarta ${formatDays(ago)} temu, na 12 mies.`
+        : `Ostatnio: ${formatDays(ago)} temu${d.lastDone.km != null ? `, ${formatKm(d.lastDone.km)}` : ''}`,
     );
   }
   const interval = [d.intervalKm && formatKm(d.intervalKm), d.intervalMonths && `${d.intervalMonths} mies.`].filter(Boolean);
-  if (d.kind !== 'insurance' && interval.length) why.push(`Interwał: ${interval.join(' lub ')} – liczy się to, co pierwsze.`);
-  if (s.driver === 'km' && mileage?.isForecast) {
-    why.push(`Przebieg dziś szacuję na ~${formatKm(mileage.km)} (z ostatnich odczytów).`);
-  }
+  if (d.kind !== 'insurance' && interval.length) why.push(`Co ${interval.join(' lub ')}${interval.length > 1 ? ' – co pierwsze' : ''}`);
+  if (s.driver === 'km' && mileage?.isForecast) why.push(`Dziś ~${formatKm(mileage.km)} (prognoza z odczytów)`);
 
   if (s.state === 'overdue') {
     return { key: d.id, kind: 'overdue', label: 'Po terminie', title: `${d.title} ${s.valueText}`, body: overdueBody(d), why, status: s };
@@ -269,9 +267,9 @@ export function buildHomeModel(car: Car, carState: CarState, today: IsoDate): Ho
           .charAt(0)
           .toLowerCase()}${anomaly.hints[0].slice(1)}.`,
         why: [
-          `Na podstawie ${anomaly.refuelCount} ostatnich tankowań.`,
-          `Ostatnie 2 mies.: ${fmt1(anomaly.recentAvg)} l/100 km, wcześniej: ${fmt1(anomaly.earlierAvg)} l/100 km.`,
-          ...anomaly.hints.map((h) => `• ${h}`),
+          `Na podstawie ${anomaly.refuelCount} ostatnich tankowań`,
+          `2 mies.: ${fmt1(anomaly.recentAvg)}, wcześniej ${fmt1(anomaly.earlierAvg)} l/100 km`,
+          `Następnie: ${anomaly.hints[1].charAt(0).toLowerCase()}${anomaly.hints[1].slice(1)}`,
         ],
         anomaly,
       });

@@ -91,8 +91,11 @@ export function useCars(): Car[] {
 }
 
 export function useCar(carId: CarId): Car {
-  useAppState((s) => s.byCar[carId]);
-  return getCar(carId);
+  // Liczone z wartości z subskrypcji (nie z getCar), żeby React Compiler nie zapamiętał starego auta.
+  const carState = useAppState((s) => s.byCar[carId]);
+  const car = baseCars.find((c) => c.id === carId);
+  if (!car || !carState) throw new Error(`Nieznane auto: ${carId}`);
+  return mergeCar(car, carState);
 }
 
 export function useSelectedCarId(): CarId {
@@ -113,4 +116,30 @@ export function selectCar(carId: CarId) {
 /** Dopisuje Odczyt przebiegu z dzisiejszą datą (okno przebiegu: „Podaj przebieg” / „Zaktualizuj”). */
 export function addOdometerReading(carId: CarId, km: number) {
   updateCarState(carId, (s) => ({ ...s, extraReadings: [...s.extraReadings, { date: today(), km }] }));
+}
+
+const SNOOZE_DAYS = 7;
+
+/** Odłożenie karty na 7 dni. Zwraca poprzedni stan (do „Cofnij”). */
+export function snooze(carId: CarId, key: SnoozeKey): AppState {
+  const prev = state;
+  const until = addDays(today(), SNOOZE_DAYS);
+  updateCarState(carId, (s) => ({ ...s, snoozedUntil: { ...s.snoozedUntil, [key]: until } }));
+  return prev;
+}
+
+/** Zrobione: ostatnie wykonanie Terminu = dziś (+ przebieg). Zwraca poprzedni stan (do „Cofnij”). */
+export function markDone(carId: CarId, deadlineId: DeadlineId, km: number | undefined): AppState {
+  const prev = state;
+  updateCarState(carId, (s) => ({
+    ...s,
+    lastDoneOverrides: { ...s.lastDoneOverrides, [deadlineId]: km != null ? { date: today(), km } : { date: today() } },
+  }));
+  return prev;
+}
+
+function addDays(iso: IsoDate, n: number): IsoDate {
+  const [y, m, d] = iso.split('-').map(Number);
+  const date = new Date(y, m - 1, d + n);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }

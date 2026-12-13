@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { colors, layout, spacing, typography } from '@/theme';
@@ -9,13 +9,31 @@ import type { AssistantCard as Card } from '../logic';
 import { AssistantCard } from './AssistantCard';
 
 /** Karuzela Kart asystenta: swipe tylko do przeglądania, wystający brzeg następnej karty, licznik „1 z N”. */
-export function AssistantCarousel({ cards, renderFooter }: { cards: Card[]; renderFooter?: (card: Card) => ReactNode }) {
+interface Props {
+  cards: Card[];
+  renderFooter?: (card: Card) => ReactNode;
+  /** Karta w stanie sukcesu („Zrobione”). */
+  successKey?: string | null;
+}
+
+export function AssistantCarousel({ cards, renderFooter, successKey }: Props) {
   const { width } = useWindowDimensions();
   const cardWidth = width - layout.screenPadding * 2 - (cards.length > 1 ? layout.cardPeek : 0);
   const step = cardWidth + spacing.sm;
   const [index, setIndex] = useState(0);
   const indexRef = useRef(0);
   const current = Math.min(index, cards.length - 1);
+  const scrollRef = useRef<ScrollView>(null);
+  const cardKeys = cards.map((c) => c.key).join('|');
+
+  // Po zniknięciu karty dociągnij karuzelę do pełnej pozycji karty.
+  useEffect(() => {
+    const i = Math.min(indexRef.current, cards.length - 1);
+    indexRef.current = Math.max(0, i);
+    setIndex(indexRef.current);
+    const t = setTimeout(() => scrollRef.current?.scrollTo({ x: indexRef.current * step, animated: true }), 260);
+    return () => clearTimeout(t);
+  }, [cardKeys, cards.length, step]);
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.max(0, Math.min(cards.length - 1, Math.round(e.nativeEvent.contentOffset.x / step)));
@@ -37,6 +55,7 @@ export function AssistantCarousel({ cards, renderFooter }: { cards: Card[]; rend
         )}
       </View>
       <ScrollView
+        ref={scrollRef}
         horizontal
         showsHorizontalScrollIndicator={false}
         snapToInterval={step}
@@ -46,7 +65,7 @@ export function AssistantCarousel({ cards, renderFooter }: { cards: Card[]; rend
         scrollEventThrottle={16}
         contentContainerStyle={styles.content}>
         {cards.map((card) => (
-          <AssistantCard key={card.key} card={card} width={cardWidth} footer={renderFooter?.(card)} />
+          <AssistantCard key={card.key} card={card} width={cardWidth} success={card.key === successKey} footer={renderFooter?.(card)} />
         ))}
       </ScrollView>
     </View>
