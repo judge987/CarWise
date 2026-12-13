@@ -1,46 +1,39 @@
-import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
-import { Link } from 'expo-router';
-import { useRef } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Placeholder } from '@/components/Placeholder';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, durations, spacing } from '@/theme';
 
-// Placeholder ekranu Start + test bottom sheet (tik 03). Zastępuje go tik 05.
+import { AssistantCarousel } from './components/AssistantCarousel';
+import { CarHeader } from './components/CarHeader';
+import { CarSwitcher } from './components/CarSwitcher';
+import { StatusLine } from './components/StatusLine';
+import { UpcomingList } from './components/UpcomingList';
+import { useHomeModel } from './useHomeModel';
+
 export default function HomeScreen() {
-  const sheet = useRef<BottomSheetModal>(null);
+  const model = useHomeModel();
   return (
-    <Placeholder title="Start">
-      {(['/sos', '/parts', '/mileage'] as const).map((href) => (
-        <Link key={href} href={href} style={styles.link}>
-          Otwórz {href}
-        </Link>
-      ))}
-      <Pressable style={styles.button} onPress={() => sheet.current?.present()}>
-        <Text style={styles.buttonText}>Test drawera</Text>
-      </Pressable>
-      <BottomSheetModal
-        ref={sheet}
-        backgroundStyle={{ backgroundColor: colors.surface }}
-        handleIndicatorStyle={{ backgroundColor: colors.border }}>
-        <BottomSheetView style={styles.sheet}>
-          <Text style={styles.sheetText}>Bottom sheet działa</Text>
-        </BottomSheetView>
-      </BottomSheetModal>
-    </Placeholder>
+    <SafeAreaView style={styles.root} edges={['top']}>
+      <View style={styles.top}>
+        <CarSwitcher />
+      </View>
+      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+        {/* key = auto: zmiana auta → crossfade treści i karuzela od karty 1 */}
+        <Animated.View key={model.car.id} entering={FadeIn.duration(durations.base)} style={styles.content}>
+          <CarHeader car={model.car} mileage={model.mileage} />
+          <StatusLine text={model.status.text} tone={model.status.tone} />
+          <AssistantCarousel cards={model.cards} />
+          <UpcomingList items={model.upcoming} snoozed={model.snoozed} />
+        </Animated.View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  link: { ...typography.body, color: colors.accent, paddingVertical: spacing.xs },
-  button: {
-    marginTop: spacing.md,
-    backgroundColor: colors.accent,
-    borderRadius: radius.md,
-    padding: spacing.sm,
-    alignItems: 'center',
-  },
-  buttonText: { ...typography.button, color: colors.onAccent },
-  sheet: { padding: spacing.lg, paddingBottom: spacing.xxl },
-  sheetText: { ...typography.body, color: colors.textPrimary },
+  root: { flex: 1, backgroundColor: colors.bg },
+  top: { paddingTop: spacing.xs, paddingBottom: spacing.sm },
+  scroll: { paddingBottom: spacing.xxl },
+  content: { gap: spacing.lg, paddingTop: spacing.xs },
 });
