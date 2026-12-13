@@ -78,7 +78,7 @@ export default function HomeScreen() {
       case 'dueSoon':
         return [{ label: 'Zrobione', onPress: () => onDone(card) }, later];
       case 'anomaly':
-        return [later];
+        return [{ label: 'Pokaż wykres', onPress: () => drawer.current?.open({ chart: 'fuel' }) }, later];
       case 'onboarding':
         return card.onboarding === 'mileage'
           ? [{ label: 'Podaj przebieg', variant: 'primary', onPress: () => router.push({ pathname: '/mileage', params: { carId: car.id } }) }]
