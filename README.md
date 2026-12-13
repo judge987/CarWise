@@ -38,7 +38,7 @@ Dane demo liczą daty względem dnia uruchomienia, więc ekran wygląda tak samo
 
 ## Opis decyzji
 
-Ekran główny odpowiada na jedno pytanie kierowcy: „czy z moim autem jest coś, czym muszę się zająć?” – linia statusu mówi to w sekundę, a karty asystenta pokazują sprawy od alarmu po „wszystko OK”. AI nie jest tu czatem, tylko proaktywnym filtrem: w demo wnioski liczą jawne reguły, a docelowo model językowy tłumaczyłby je ludzkim językiem – dzięki temu asystent nie wymyśla alarmów. Gdy aplikacja nic o aucie nie wie, ekran nie jest pusty, tylko prowadzi do pierwszych danych i pokazuje, co kierowca zyska. Przycisk SOS jest zawsze w tym samym miejscu, bo w stresie liczy się najkrótsza ścieżka. Części można kupić w wybranym sklepie, w tym w Autofixer, ale ekran główny nie jest witryną sklepu.
+Ekran główny odpowiada na jedno pytanie kierowcy: „czy z moim autem jest coś, czym muszę się zająć?” – linia statusu mówi to w sekundę, a karty asystenta pokazują sprawy od alarmu po „wszystko OK”. AI nie jest tu czatem, tylko proaktywnym filtrem: w demo wnioski liczą jawne reguły, a docelowo model językowy tłumaczyłby je ludzkim językiem – dzięki temu asystent nie wymyśla alarmów. Gdy aplikacja nic o aucie nie wie, ekran nie jest pusty, tylko prowadzi do pierwszych danych i pokazuje, co kierowca zyska. Przycisk „Pomoc” jest zawsze w tym samym miejscu, bo w stresie liczy się najkrótsza ścieżka – prowadzi do wyboru sytuacji (kolizja, potrącenie zwierzęcia, przebita opona), a „Zadzwoń 112” jest na górze każdego z tych ekranów. Nazwa „Pomoc” zamiast „SOS”, żeby nie sugerowała, że przycisk od razu dzwoni. Części można kupić w wybranym sklepie, w tym w Autofixer, ale ekran główny nie jest witryną sklepu.
 
 ## Reguły asystenta (w skrócie)
 
@@ -61,7 +61,7 @@ Pojęcia: `GLOSSARY.md`.
 | Wpisanie przebiegu | liczba animuje się do wartości, lista się przelicza | success |
 | Otwarcie drawera | sprężyna + kaskada elementów | medium impact |
 | Zamknięcie drawera gestem | podąża za palcem, sprężyna | light impact |
-| Odhaczenie punktu SOS | przekreślenie, punkt przygasa | success |
+| Odhaczenie punktu checklisty Pomoc | przekreślenie, punkt przygasa | success |
 | Wybór opcji w „Gdzie kupić” | podświetlenie wiersza | selection |
 | Stan alarmowy | delikatny puls kropki statusu | brak |
 
@@ -80,7 +80,6 @@ Haptyka tylko jako odpowiedź na akcję użytkownika.
 
 - garaż, historia serwisów i budżet auta,
 - pełny czat z Asystentem i diagnoza (zdjęcie kontrolki, dźwięk silnika),
-- pozostałe scenariusze SOS (potrącenie zwierzęcia, przebita opona),
 - OCR paragonów i faktur,
 - analiza polisy przez LLM z anonimizacją danych,
 - serwisy w okolicy,

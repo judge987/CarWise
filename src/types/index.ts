@@ -166,4 +166,14 @@ export interface Conversation {
 export interface SosChecklistItem {
   id: string;
   text: string;
+  /** Punkt „zadzwoń do assistance” – pod nim przycisk z numerem z polisy. */
+  assistance?: boolean;
+}
+
+/** Sytuacja na drodze z własną checklistą (ekran Pomoc). */
+export interface SosScenario {
+  id: 'collision' | 'animal' | 'tire';
+  title: string;
+  hint: string;
+  items: SosChecklistItem[];
 }

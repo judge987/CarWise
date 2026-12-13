@@ -32,11 +32,11 @@ export function CarSwitcher() {
       </ScrollView>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="SOS – pomoc w sytuacji awaryjnej"
+        accessibilityLabel="Pomoc – co zrobić w sytuacji na drodze"
         onPress={() => router.push('/sos')}
         style={({ pressed }) => [styles.sos, pressed && { opacity: 0.7 }]}>
         <MaterialCommunityIcons name="lifebuoy" size={18} color={colors.sosMuted} />
-        <Text style={styles.sosText}>SOS</Text>
+        <Text style={styles.sosText}>Pomoc</Text>
       </Pressable>
     </View>
   );

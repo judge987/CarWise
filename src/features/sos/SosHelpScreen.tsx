@@ -1,24 +1,47 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useEffect, useState } from 'react';
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { EMERGENCY_NUMBER, sosCollisionChecklist } from '@/data';
+import { EMERGENCY_NUMBER, sosScenarios } from '@/data';
 import { useSelectedCar } from '@/state';
+import type { SosScenario } from '@/types';
 import { colors, durations, layout, radius, spacing, typography } from '@/theme';
 import { callNumber as call } from '@/utils/phone';
 
-const ASSISTANCE_ITEM_ID = 'sos-7';
 
+const SCENARIO_ICONS: Record<SosScenario['id'], keyof typeof MaterialCommunityIcons.glyphMap> = {
+  collision: 'car-emergency',
+  animal: 'paw',
+  tire: 'car-tire-alert',
+};
 
-/** Ekran SOS – wypadek lub kolizja. Modal `/sos`, auto = wybrane w przełączniku. */
-export default function SosCollisionScreen() {
+/** Ekran Pomoc (modal `/sos`): wybór sytuacji, potem jej checklista. „Zadzwoń 112” zawsze na górze. */
+export default function SosHelpScreen() {
   const car = useSelectedCar();
   const assistancePhone = car.policy?.assistancePhone ?? null;
+  const [scenario, setScenario] = useState<SosScenario | null>(null);
   const [done, setDone] = useState<ReadonlySet<string>>(new Set());
+
+  const choose = (next: SosScenario | null) => {
+    void Haptics.selectionAsync();
+    setDone(new Set());
+    setScenario(next);
+  };
+
+  // „Wstecz” z checklisty wraca do wyboru sytuacji, nie zamyka ekranu.
+  useEffect(() => {
+    if (!scenario) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setScenario(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [scenario]);
 
   const toggle = (id: string) => {
     const next = new Set(done);
@@ -34,6 +57,18 @@ export default function SosCollisionScreen() {
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <View style={styles.topBar}>
+        {scenario && (
+          <Pressable
+            onPress={() => choose(null)}
+            accessibilityRole="button"
+            accessibilityLabel="Wróć do wyboru sytuacji"
+            hitSlop={spacing.xs}
+            style={({ pressed }) => [styles.back, pressed && styles.closePressed]}
+          >
+            <Ionicons name="chevron-back" size={24} color={colors.textSecondary} />
+            <Text style={styles.backText}>Inna sytuacja</Text>
+          </Pressable>
+        )}
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
@@ -55,15 +90,32 @@ export default function SosCollisionScreen() {
         <Text style={styles.call112Text}>Zadzwoń {EMERGENCY_NUMBER}</Text>
       </Pressable>
 
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Wypadek lub kolizja</Text>
-        {sosCollisionChecklist.map((item, i) => {
-          const isAssistance = item.id === ASSISTANCE_ITEM_ID;
-          const text = isAssistance
-            ? assistancePhone
-              ? 'Zadzwoń do assistance.'
-              : 'Zadzwoń do assistance – numer znajdziesz w polisie.'
-            : item.text;
+      {!scenario ? (
+        <Animated.View key="choose" entering={FadeIn.duration(durations.base)} style={styles.content}>
+          <Text style={styles.title}>Co się stało?</Text>
+          {sosScenarios.map((sc) => (
+            <Pressable
+              key={sc.id}
+              onPress={() => choose(sc)}
+              accessibilityRole="button"
+              accessibilityLabel={`${sc.title}. ${sc.hint}`}
+              style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
+            >
+              <MaterialCommunityIcons name={SCENARIO_ICONS[sc.id]} size={28} color={colors.sosMuted} />
+              <View style={styles.tileText}>
+                <Text style={styles.tileTitle}>{sc.title}</Text>
+                <Text style={styles.tileHint}>{sc.hint}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={22} color={colors.textTertiary} />
+            </Pressable>
+          ))}
+        </Animated.View>
+      ) : (
+      <Animated.ScrollView key={scenario.id} entering={FadeIn.duration(durations.base)} contentContainerStyle={styles.content}>
+        <Text style={styles.title}>{scenario.title}</Text>
+        {scenario.items.map((item, i) => {
+          const isAssistance = item.assistance === true;
+          const text = isAssistance && !assistancePhone ? `${item.text} Numer znajdziesz w polisie.` : item.text;
           return (
             <View key={item.id}>
               {i > 0 && <View style={styles.separator} />}
@@ -82,7 +134,8 @@ export default function SosCollisionScreen() {
             </View>
           );
         })}
-      </ScrollView>
+      </Animated.ScrollView>
+      )}
     </SafeAreaView>
   );
 }
@@ -114,7 +167,23 @@ function ChecklistRow({ text, checked, onToggle }: { text: string; checked: bool
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: layout.screenPadding },
-  topBar: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: spacing.xs },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginBottom: spacing.xs },
+  back: { flexDirection: 'row', alignItems: 'center', minHeight: layout.touchMin, paddingRight: spacing.sm, borderRadius: radius.pill, marginRight: 'auto' },
+  backText: { ...typography.button, color: colors.textSecondary },
+  tile: {
+    minHeight: 80,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.sm,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+  },
+  tilePressed: { backgroundColor: colors.surfaceRaised },
+  tileText: { flex: 1, gap: spacing.xxs },
+  tileTitle: { ...typography.bodyStrong, color: colors.textPrimary },
+  tileHint: { ...typography.caption, color: colors.textSecondary },
   close: {
     width: layout.touchMin,
     height: layout.touchMin,

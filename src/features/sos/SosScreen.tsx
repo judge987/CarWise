@@ -1,1 +1,1 @@
-export { default } from './SosCollisionScreen';
+export { default } from './SosHelpScreen';
