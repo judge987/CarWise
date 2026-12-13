@@ -24,6 +24,13 @@ export function daysFromNow(n: number): IsoDate {
   return toIsoDate(d);
 }
 
+/** Data przesunięta o `n` dni (kalendarzowo, bez problemu zmiany czasu). */
+export function addDays(iso: IsoDate, n: number): IsoDate {
+  const d = parseIsoDate(iso);
+  d.setDate(d.getDate() + n);
+  return toIsoDate(d);
+}
+
 export function daysAgo(n: number): IsoDate {
   return daysFromNow(-n);
 }

@@ -7,7 +7,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { parts } from '@/data';
-import { markDone, setState, snooze, type AppState, type SnoozeKey } from '@/state';
+import { markDone, snooze, type SnoozeKey } from '@/state';
 import { colors, durations, layout, radius, spacing, typography } from '@/theme';
 import type { Deadline } from '@/types';
 
@@ -28,7 +28,7 @@ const SNACKBAR_MS = 4000;
 interface Undo {
   id: number;
   message: string;
-  prev: AppState;
+  revert: () => void;
 }
 
 export default function HomeScreen() {
@@ -46,28 +46,28 @@ export default function HomeScreen() {
   }, [undo]);
   useEffect(() => setUndo(null), [car.id]);
 
-  const offerUndo = (message: string, prev: AppState) => setUndo({ id: Date.now(), message, prev });
+  const offerUndo = (message: string, revert: () => void) => setUndo({ id: Date.now(), message, revert });
   const onUndo = () => {
     if (!undo) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setState(undo.prev);
+    undo.revert();
     setUndo(null);
   };
 
   const onSnooze = (card: AssistantCard) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const prev = snooze(car.id, card.key as SnoozeKey);
-    offerUndo(`Odłożono: ${shortTitle(card)}`, prev);
+    offerUndo(`Odłożono: ${shortTitle(card)}`, snooze(car.id, card.key as SnoozeKey));
   };
 
   const onDone = (card: AssistantCard) => {
     const deadline = card.status?.deadline as Deadline | undefined;
-    if (!deadline) return;
+    // Drugie stuknięcie w trakcie animacji sukcesu nie zapisuje „Zrobione” drugi raz.
+    if (!deadline || successKey) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setSuccessKey(card.key);
     setTimeout(() => {
-      const prev = markDone(car.id, deadline.id, deadline.intervalKm ? mileage?.km : undefined);
-      offerUndo(`Zrobione: ${deadline.title.toLowerCase()}`, prev);
+      const revert = markDone(car.id, deadline.id, deadline.intervalKm ? mileage?.km : undefined);
+      offerUndo(`Zrobione: ${deadline.title.toLowerCase()}`, revert);
       setSuccessKey(null);
     }, SUCCESS_MS);
   };

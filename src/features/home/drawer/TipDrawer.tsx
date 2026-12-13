@@ -6,8 +6,8 @@ import {
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
 import * as Haptics from 'expo-haptics';
-import { useImperativeHandle, useRef, useState, type Ref } from 'react';
-import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { BackHandler, Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -40,6 +40,17 @@ export function TipDrawer({ car, ref }: { car: Car; ref: Ref<TipDrawerHandle> })
   const imageWidth = (width - spacing.md * 2) / 2;
   const [content, setContent] = useState<Content | null>(null);
   const animationConfigs = useBottomSheetSpringConfigs(springs.drawer);
+  const [isOpen, setIsOpen] = useState(false);
+
+  // Android „Wstecz” zamyka drawer zamiast całej aplikacji.
+  useEffect(() => {
+    if (!isOpen) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      sheet.current?.dismiss();
+      return true;
+    });
+    return () => sub.remove();
+  }, [isOpen]);
 
   useImperativeHandle(ref, () => ({
     open: (options) => {
@@ -54,6 +65,7 @@ export function TipDrawer({ car, ref }: { car: Car; ref: Ref<TipDrawerHandle> })
         };
       });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setIsOpen(true);
       sheet.current?.present();
     },
   }));
@@ -69,6 +81,7 @@ export function TipDrawer({ car, ref }: { car: Car; ref: Ref<TipDrawerHandle> })
       backdropComponent={renderBackdrop}
       backgroundStyle={styles.background}
       handleIndicatorStyle={styles.handle}
+      onDismiss={() => setIsOpen(false)}
       onAnimate={(from, to) => {
         if (from >= 0 && to === -1) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }}>

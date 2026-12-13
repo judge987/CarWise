@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { cars as baseCars, today } from '@/data';
+import { addDays, cars as baseCars, today } from '@/data';
 import type { Car, CarId, DeadlineId, IsoDate, LastDone } from '@/types';
 
 /**
@@ -120,26 +120,20 @@ export function addOdometerReading(carId: CarId, km: number) {
 
 const SNOOZE_DAYS = 7;
 
-/** Odłożenie karty na 7 dni. Zwraca poprzedni stan (do „Cofnij”). */
-export function snooze(carId: CarId, key: SnoozeKey): AppState {
-  const prev = state;
-  const until = addDays(today(), SNOOZE_DAYS);
-  updateCarState(carId, (s) => ({ ...s, snoozedUntil: { ...s.snoozedUntil, [key]: until } }));
-  return prev;
+/** Odłożenie karty na 7 dni. Zwraca „Cofnij”: przywraca tylko ten klucz, reszta zmian zostaje. */
+export function snooze(carId: CarId, key: SnoozeKey): () => void {
+  const before = state.byCar[carId].snoozedUntil[key];
+  const set = (until: IsoDate | undefined) =>
+    updateCarState(carId, (s) => ({ ...s, snoozedUntil: { ...s.snoozedUntil, [key]: until } }));
+  set(addDays(today(), SNOOZE_DAYS));
+  return () => set(before);
 }
 
-/** Zrobione: ostatnie wykonanie Terminu = dziś (+ przebieg). Zwraca poprzedni stan (do „Cofnij”). */
-export function markDone(carId: CarId, deadlineId: DeadlineId, km: number | undefined): AppState {
-  const prev = state;
-  updateCarState(carId, (s) => ({
-    ...s,
-    lastDoneOverrides: { ...s.lastDoneOverrides, [deadlineId]: km != null ? { date: today(), km } : { date: today() } },
-  }));
-  return prev;
-}
-
-function addDays(iso: IsoDate, n: number): IsoDate {
-  const [y, m, d] = iso.split('-').map(Number);
-  const date = new Date(y, m - 1, d + n);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+/** Zrobione: ostatnie wykonanie Terminu = dziś (+ przebieg). Zwraca „Cofnij” tylko dla tego Terminu. */
+export function markDone(carId: CarId, deadlineId: DeadlineId, km: number | undefined): () => void {
+  const before = state.byCar[carId].lastDoneOverrides[deadlineId];
+  const set = (done: LastDone | undefined) =>
+    updateCarState(carId, (s) => ({ ...s, lastDoneOverrides: { ...s.lastDoneOverrides, [deadlineId]: done } }));
+  set(km != null ? { date: today(), km } : { date: today() });
+  return () => set(before);
 }
