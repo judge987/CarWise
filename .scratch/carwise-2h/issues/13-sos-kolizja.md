@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -20,6 +20,6 @@ Jesteś agentem A1 w projekcie CarWise. Zbuduj ekran SOS według `Docs/InitialPl
 
 **Gotowe:** `npx tsc --noEmit`, tokeny motywu. **Termin:** 1:10. **Raport:** co zrobiłeś, czego nie, potrzebne zmiany w plikach wspólnych (np. jak przekazać wybrane auto do modala).
 
-- [ ] Przycisk SOS na ekranie głównym otwiera działający ekran (co najmniej 112 + assistance)
-- [ ] Checklista z odhaczaniem i haptyką
-- [ ] Tylko `src/features/sos/`; `npx tsc --noEmit` przechodzi
+- [x] Przycisk SOS na ekranie głównym otwiera działający ekran (co najmniej 112 + assistance)
+- [x] Checklista z odhaczaniem i haptyką
+- [x] Tylko `src/features/sos/`; `npx tsc --noEmit` przechodzi

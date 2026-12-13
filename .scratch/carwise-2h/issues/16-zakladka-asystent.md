@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -17,5 +17,5 @@ Jesteś agentem A2 w projekcie CarWise. Zbuduj zakładkę Asystent według `Docs
 
 **Gotowe:** `npx tsc --noEmit`, tokeny motywu. **Termin:** 1:10. **Raport:** co zrobiłeś, czego nie, potrzebne zmiany w plikach wspólnych.
 
-- [ ] Lista wątków i jedna pełna rozmowa
-- [ ] Tylko `src/features/assistant/`; `npx tsc --noEmit` przechodzi
+- [x] Lista wątków i jedna pełna rozmowa
+- [x] Tylko `src/features/assistant/`; `npx tsc --noEmit` przechodzi

@@ -4,7 +4,7 @@
 
 **Blocked by:** 14
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -18,6 +18,6 @@ Jesteś agentem A2 w projekcie CarWise. Zbuduj zakładkę Serwis według `Docs/I
 
 **Gotowe:** `npx tsc --noEmit`, tokeny motywu, pusty stan. **Termin:** 1:10. **Raport:** co zrobiłeś, czego nie, potrzebne zmiany w plikach wspólnych.
 
-- [ ] Lista części z kontekstem; tapnięcie otwiera „Gdzie kupić”
-- [ ] Pusty stan
-- [ ] Tylko `src/features/service/`; `npx tsc --noEmit` przechodzi
+- [x] Lista części z kontekstem; tapnięcie otwiera „Gdzie kupić”
+- [x] Pusty stan
+- [x] Tylko `src/features/service/`; `npx tsc --noEmit` przechodzi

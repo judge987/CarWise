@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04
 
-**Status:** ready-for-agent
+**Status:** done
 
 ## Prompt
 
@@ -19,6 +19,6 @@ Jesteś agentem A2 w projekcie CarWise. Zbuduj zakładkę Dokumenty według `Doc
 
 **Gotowe:** `npx tsc --noEmit`, tokeny motywu, pusty stan. **Termin:** 1:10. **Raport:** co zrobiłeś, czego nie, potrzebne zmiany w plikach wspólnych.
 
-- [ ] Karta polisy z ważnością i „Zadzwoń”
-- [ ] Pusty stan dla auta bez polisy
-- [ ] Tylko `src/features/documents/`; `npx tsc --noEmit` przechodzi
+- [x] Karta polisy z ważnością i „Zadzwoń”
+- [x] Pusty stan dla auta bez polisy
+- [x] Tylko `src/features/documents/`; `npx tsc --noEmit` przechodzi
