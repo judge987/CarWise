@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { markDone, snooze, type SnoozeKey } from '@/state';
+import { markDone, setState, snooze, type AppState, type SnoozeKey } from '@/state';
 import { colors, durations, layout, radius, spacing, typography } from '@/theme';
 import type { Deadline } from '@/types';
 
@@ -14,6 +14,7 @@ import { AssistantCarousel } from './components/AssistantCarousel';
 import { CarHeader } from './components/CarHeader';
 import { CardActions, type CardAction } from './components/CardActions';
 import { CarSwitcher } from './components/CarSwitcher';
+import { Snackbar } from './components/Snackbar';
 import { StatusLine } from './components/StatusLine';
 import { UpcomingList } from './components/UpcomingList';
 import { TipDrawer, type TipDrawerHandle } from './drawer/TipDrawer';
@@ -21,16 +22,41 @@ import type { AssistantCard } from './logic';
 import { useHomeModel } from './useHomeModel';
 
 const SUCCESS_MS = 400;
+const SNACKBAR_MS = 4000;
+
+interface Undo {
+  id: number;
+  message: string;
+  prev: AppState;
+}
 
 export default function HomeScreen() {
   const model = useHomeModel();
   const { car, mileage } = model;
   const [successKey, setSuccessKey] = useState<string | null>(null);
   const drawer = useRef<TipDrawerHandle>(null);
+  const [undo, setUndo] = useState<Undo | null>(null);
+
+  // Snackbar znika po ~4 s albo przy zmianie auta.
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(null), SNACKBAR_MS);
+    return () => clearTimeout(t);
+  }, [undo]);
+  useEffect(() => setUndo(null), [car.id]);
+
+  const offerUndo = (message: string, prev: AppState) => setUndo({ id: Date.now(), message, prev });
+  const onUndo = () => {
+    if (!undo) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setState(undo.prev);
+    setUndo(null);
+  };
 
   const onSnooze = (card: AssistantCard) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    snooze(car.id, card.key as SnoozeKey);
+    const prev = snooze(car.id, card.key as SnoozeKey);
+    offerUndo(`Odłożono: ${shortTitle(card)}`, prev);
   };
 
   const onDone = (card: AssistantCard) => {
@@ -39,7 +65,8 @@ export default function HomeScreen() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setSuccessKey(card.key);
     setTimeout(() => {
-      markDone(car.id, deadline.id, deadline.intervalKm ? mileage?.km : undefined);
+      const prev = markDone(car.id, deadline.id, deadline.intervalKm ? mileage?.km : undefined);
+      offerUndo(`Zrobione: ${deadline.title.toLowerCase()}`, prev);
       setSuccessKey(null);
     }, SUCCESS_MS);
   };
@@ -83,6 +110,11 @@ export default function HomeScreen() {
         </Animated.View>
       </ScrollView>
       <View style={styles.bottomBar} pointerEvents="box-none">
+        {undo && (
+          <View style={styles.snackbar}>
+            <Snackbar key={undo.id} message={undo.message} onUndo={onUndo} />
+          </View>
+        )}
         <Pressable
           onPress={() => drawer.current?.open()}
           accessibilityRole="button"
@@ -101,7 +133,8 @@ const styles = StyleSheet.create({
   top: { paddingTop: spacing.xs, paddingBottom: spacing.sm },
   scroll: { paddingBottom: spacing.xxl + layout.touchMin + spacing.md },
   content: { gap: spacing.lg, paddingTop: spacing.xs },
-  bottomBar: { position: 'absolute', left: 0, right: 0, bottom: spacing.md, alignItems: 'center' },
+  bottomBar: { position: 'absolute', left: 0, right: 0, bottom: spacing.md, alignItems: 'center', gap: spacing.xs },
+  snackbar: { alignSelf: 'stretch', paddingHorizontal: spacing.md },
   tipButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -115,3 +148,9 @@ const styles = StyleSheet.create({
   },
   tipButtonText: { ...typography.button, color: colors.textPrimary },
 });
+
+function shortTitle(card: AssistantCard): string {
+  if (card.kind === 'anomaly') return 'wzrost spalania';
+  const d = card.status?.deadline;
+  return d ? d.title.toLowerCase() : card.title.toLowerCase();
+}

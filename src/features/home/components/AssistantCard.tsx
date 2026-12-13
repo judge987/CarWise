@@ -1,9 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, FadeOutUp, LinearTransition } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, FadeOutUp } from 'react-native-reanimated';
 
-import { colors, durations, radius, spacing, springs, typography } from '@/theme';
+import { colors, durations, radius, spacing, typography } from '@/theme';
 
 import type { AssistantCard as Card } from '../logic';
 import { StatusDot } from './StatusDot';
@@ -25,7 +25,6 @@ export function AssistantCard({ card, width, success = false, footer }: Props) {
   return (
     <Animated.View
       exiting={FadeOutUp.duration(240)}
-      layout={LinearTransition.springify().damping(springs.snap.damping).stiffness(springs.snap.stiffness)}
       style={[styles.card, { width }]}>
       <View style={styles.labelRow}>
         <StatusDot color={tone} />
