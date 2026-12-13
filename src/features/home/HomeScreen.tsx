@@ -6,6 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { parts } from '@/data';
 import { markDone, setState, snooze, type AppState, type SnoozeKey } from '@/state';
 import { colors, durations, layout, radius, spacing, typography } from '@/theme';
 import type { Deadline } from '@/types';
@@ -75,8 +76,13 @@ export default function HomeScreen() {
     const later: CardAction = { label: 'Przypomnij za 7 dni', variant: 'text', onPress: () => onSnooze(card) };
     switch (card.kind) {
       case 'overdue':
-      case 'dueSoon':
-        return [{ label: 'Zrobione', onPress: () => onDone(card) }, later];
+      case 'dueSoon': {
+        const part = parts.find((p) => p.deadlineId === (card.status?.deadline as Deadline | undefined)?.id);
+        const partsAction: CardAction[] = part
+          ? [{ label: 'Części', variant: 'text', onPress: () => router.push({ pathname: '/parts', params: { partId: part.id } }) }]
+          : [];
+        return [{ label: 'Zrobione', onPress: () => onDone(card) }, later, ...partsAction];
+      }
       case 'anomaly':
         return [{ label: 'Pokaż wykres', onPress: () => drawer.current?.open({ chart: 'fuel' }) }, later];
       case 'onboarding':
