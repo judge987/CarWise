@@ -4,7 +4,8 @@ import { router } from 'expo-router';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { parts } from '@/data';
+import { parts, today } from '@/data';
+import { partContext } from '@/features/home/logic';
 import { useSelectedCar } from '@/state';
 import { colors, layout, radius, spacing, typography } from '@/theme';
 import type { Car, Part } from '@/types';
@@ -27,7 +28,7 @@ export default function ServiceView() {
         ListHeaderComponent={<Header car={car} hasParts={carParts.length > 0} />}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListEmptyComponent={<EmptyParts car={car} />}
-        renderItem={({ item }) => <PartRow part={item} />}
+        renderItem={({ item }) => <PartRow part={item} context={partContext(item, car, today())} />}
       />
     </SafeAreaView>
   );
@@ -45,17 +46,17 @@ function Header({ car, hasParts }: { car: Car; hasParts: boolean }) {
   );
 }
 
-function PartRow({ part }: { part: Part }) {
+function PartRow({ part, context }: { part: Part; context: string }) {
   return (
     <Pressable
       onPress={() => openWhereToBuy(part)}
       accessibilityRole="button"
-      accessibilityLabel={`${part.name}, ${part.context}`}
+      accessibilityLabel={`${part.name}, ${context}`}
       accessibilityHint="Pokazuje, gdzie kupić"
       style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       <View style={styles.rowText}>
         <Text style={styles.rowName}>{part.name}</Text>
-        <Text style={styles.rowContext}>{part.context}</Text>
+        <Text style={styles.rowContext}>{context}</Text>
       </View>
       <Text style={styles.rowAction}>Gdzie kupić</Text>
       <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textTertiary} />

@@ -3,7 +3,8 @@
  * Reguły: Docs/InitialPlan.md sekcja 6 („Reguły”) i 7; słownik: GLOSSARY.md.
  */
 import { addMonths, anomalyHints, daysBetween, defaultSchedules } from '@/data';
-import type { Car, Deadline, DefaultScheduleItem, IsoDate, OdometerReading } from '@/types';
+import type { Car, Deadline, DefaultScheduleItem, IsoDate, OdometerReading, Part } from '@/types';
+import { formatNumber } from '@/utils/format';
 import type { CarState, SnoozeKey } from '@/state';
 
 export const DUE_SOON_DAYS = 30;
@@ -22,10 +23,7 @@ export function plural(n: number, [one, few, many]: [string, string, string]): s
   return d >= 2 && d <= 4 && (dd < 12 || dd > 14) ? few : many;
 }
 
-/** 128400 → „128 400” (spacja niełamiąca). */
-export function formatNumber(n: number): string {
-  return String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-}
+export { formatNumber };
 
 export const formatKm = (n: number) => `${formatNumber(n)} km`;
 const round100 = (n: number) => Math.round(n / 100) * 100;
@@ -145,6 +143,13 @@ export function getFuelAnomaly(car: Car, today: IsoDate): FuelAnomaly | null {
 
 export function fuelSeries(car: Car) {
   return car.refuelings.map((r) => ({ date: r.date, value: (r.liters / r.distanceKm) * 100 }));
+}
+
+/** Opis części: stan jej Terminu na dziś (np. „Wymiana oleju: za ~15 000 km”); bez Terminu – tekst z danych. */
+export function partContext(part: Part, car: Car, today: IsoDate): string {
+  const d = car.deadlines.find((x) => x.id === part.deadlineId);
+  if (!d?.lastDone) return part.context;
+  return `${d.title}: ${getDeadlineStatus(d, getMileage(car, today)?.km ?? null, today).valueText}`;
 }
 
 // --- Karty asystenta -----------------------------------------------------------

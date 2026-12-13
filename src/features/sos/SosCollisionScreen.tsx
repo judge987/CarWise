@@ -2,22 +2,17 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EMERGENCY_NUMBER, sosCollisionChecklist } from '@/data';
 import { useSelectedCar } from '@/state';
 import { colors, durations, layout, radius, spacing, typography } from '@/theme';
+import { callNumber as call } from '@/utils/phone';
 
 const ASSISTANCE_ITEM_ID = 'sos-7';
 
-function call(number: string) {
-  const url = `tel:${number.replace(/\s/g, '')}`;
-  Linking.openURL(url).catch(() => {
-    Alert.alert('Nie udało się otworzyć telefonu', `Wybierz numer ręcznie: ${number}`);
-  });
-}
 
 /** Ekran SOS – wypadek lub kolizja. Modal `/sos`, auto = wybrane w przełączniku. */
 export default function SosCollisionScreen() {

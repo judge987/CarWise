@@ -6,14 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { addOdometerReading, useCar, useSelectedCarId } from '@/state';
 import { colors, layout, radius, spacing, typography } from '@/theme';
+import { formatNumber as formatKm } from '@/utils/format';
 
 const MAX_KM = 999_999;
-const NBSP = ' ';
-
-/** „128400” → „128 400” (spacja niełamiąca). */
-export function formatKm(n: number): string {
-  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
-}
 
 /** Komunikat błędu albo null, gdy wartość poprawna. */
 export function validateKm(digits: string, lastKm: number | undefined): string | null {

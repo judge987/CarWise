@@ -4,7 +4,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { WhereToBuySheet } from '@/components/parts-sheet';
-import { cars, parts, purchaseOptions } from '@/data';
+import { cars, parts, purchaseOptions, today } from '@/data';
+import { partContext } from '@/features/home/logic';
 import { useCar } from '@/state';
 import type { Part } from '@/types';
 import { colors, layout, radius, spacing, typography } from '@/theme';
@@ -48,7 +49,8 @@ export default function WhereToBuyScreen() {
 
 function PartContent({ part }: { part: Part }) {
   const car = useCar(part.carId);
-  return <WhereToBuySheet part={part} car={car} options={purchaseOptions} />;
+  // Opis z aktualnego stanu Terminu, nie ze stałego tekstu w danych.
+  return <WhereToBuySheet part={{ ...part, context: partContext(part, car, today()) }} car={car} options={purchaseOptions} />;
 }
 
 const styles = StyleSheet.create({

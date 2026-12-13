@@ -1,12 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as Haptics from 'expo-haptics';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { daysBetween, today } from '@/data';
+import { addMonths, daysBetween, today } from '@/data';
 import { useSelectedCar } from '@/state';
 import { colors, layout, radius, spacing, typography } from '@/theme';
-import type { Policy } from '@/types';
+import type { Car, Policy } from '@/types';
+import { callNumber } from '@/utils/phone';
 
 const DUE_SOON_DAYS = 30;
 
@@ -26,14 +27,15 @@ function validity(days: number): string {
   return `Jeszcze ${days} ${daysLabel(days)}`;
 }
 
-async function callAssistance(phone: string) {
+function callAssistance(phone: string) {
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  const url = `tel:${phone.replace(/[^\d+]/g, '')}`;
-  try {
-    await Linking.openURL(url);
-  } catch {
-    Alert.alert('Nie udało się zadzwonić', `Wybierz numer ręcznie: ${phone}`);
-  }
+  callNumber(phone);
+}
+
+/** Koniec ważności z Terminu OC (po „Zrobione” przesuwa się o rok); bez Terminu – z polisy. */
+function policyValidUntil(car: Car, policy: Policy): string {
+  const d = car.deadlines.find((x) => x.id === policy.deadlineId);
+  return d?.lastDone ? addMonths(d.lastDone.date, d.intervalMonths ?? 12) : policy.validUntil;
 }
 
 export default function DocumentsView() {
@@ -48,14 +50,14 @@ export default function DocumentsView() {
             {car.nickname} · {car.make} {car.model} {car.version}
           </Text>
         </View>
-        {car.policy ? <PolicyCard policy={car.policy} /> : <EmptyPolicy />}
+        {car.policy ? <PolicyCard policy={car.policy} validUntil={policyValidUntil(car, car.policy)} /> : <EmptyPolicy />}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function PolicyCard({ policy }: { policy: Policy }) {
-  const days = daysBetween(today(), policy.validUntil);
+function PolicyCard({ policy, validUntil }: { policy: Policy; validUntil: string }) {
+  const days = daysBetween(today(), validUntil);
   const dueSoon = days <= DUE_SOON_DAYS;
   const hasAssistance = policy.coverage.includes('Assistance');
 
@@ -76,7 +78,7 @@ function PolicyCard({ policy }: { policy: Policy }) {
 
       <View style={styles.row}>
         <Text style={styles.label}>Ważna do</Text>
-        <Text style={styles.value}>{formatDate(policy.validUntil)}</Text>
+        <Text style={styles.value}>{formatDate(validUntil)}</Text>
       </View>
       <View style={styles.validity}>
         {dueSoon && <View style={styles.dot} />}
