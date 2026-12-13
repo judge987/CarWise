@@ -31,7 +31,7 @@ export interface ServiceRingProps {
 }
 
 const FILL_MS = 900;
-const STROKE = 12;
+const STROKE = 6;
 
 const statusColor: Record<ServiceRingStatus, string> = {
   ok: colors.status.ok,

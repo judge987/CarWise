@@ -70,8 +70,11 @@ export function TipDrawer({ car, ref }: { car: Car; ref: Ref<TipDrawerHandle> })
     },
   }));
 
+  // Bez tego tło łapało dotyk do końca animacji zamykania i pierwsze stuknięcie w „Wskazówka dnia” ginęło.
   const renderBackdrop = (props: BottomSheetBackdropProps) => (
-    <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.55} pressBehavior="close" />
+    <View style={StyleSheet.absoluteFill} pointerEvents={isOpen ? 'auto' : 'none'}>
+      <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.55} pressBehavior="close" />
+    </View>
   );
 
   return (
@@ -83,7 +86,11 @@ export function TipDrawer({ car, ref }: { car: Car; ref: Ref<TipDrawerHandle> })
       handleIndicatorStyle={styles.handle}
       onDismiss={() => setIsOpen(false)}
       onAnimate={(from, to) => {
-        if (from >= 0 && to === -1) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        if (from >= 0 && to === -1) {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          // Zamykanie się zaczęło – tło przestaje łapać dotyk od razu, nie po końcu sprężyny.
+          setIsOpen(false);
+        }
       }}>
       <BottomSheetView style={[styles.content, { paddingBottom: insets.bottom + spacing.lg }]}>
         {content && (
