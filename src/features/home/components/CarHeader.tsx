@@ -1,13 +1,19 @@
 import { router } from 'expo-router';
+import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, spacing, typography } from '@/theme';
 import type { Car } from '@/types';
 
 import { formatNumber, plural, type Mileage } from '../logic';
+import { AnimatedNumber } from './AnimatedNumber';
 
 export function CarHeader({ car, mileage }: { car: Car; mileage: Mileage | null }) {
   const openMileage = () => router.push({ pathname: '/mileage', params: { carId: car.id } });
+  // Pierwszy odczyt (pusty stan → dane): liczba animuje się od zera.
+  const hadMileage = useRef(mileage != null);
+  const animateFrom = hadMileage.current ? undefined : 0;
+  if (mileage) hadMileage.current = true;
   return (
     <View style={styles.root}>
       <Text style={styles.model}>
@@ -17,7 +23,7 @@ export function CarHeader({ car, mileage }: { car: Car; mileage: Mileage | null 
         <>
           <View style={styles.heroRow} accessible accessibilityLabel={`Przebieg ${mileage.isForecast ? 'około ' : ''}${mileage.km} kilometrów`}>
             {mileage.isForecast && <Text style={styles.tilde}>~</Text>}
-            <Text style={styles.hero}>{formatNumber(mileage.km)}</Text>
+            <AnimatedNumber value={mileage.km} from={animateFrom} style={styles.hero} />
             <Text style={styles.unit}>km</Text>
           </View>
           <View style={styles.readingRow}>
